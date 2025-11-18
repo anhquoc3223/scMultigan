@@ -1,0 +1,16 @@
+model at 12 pth has data loss is gggg and mask loss is gggg
+model at 0009.pth has data loss is 9.179346425192696 and mask loss is 9.308167879922049
+model at 0019.pth has data loss is 8.941502285003661 and mask loss is 8.737189034053257
+model at 0019.pth has data loss is 8.671009581429617 and mask loss is 8.495338221958706
+model at 0029.pth has data loss is 7.488780954905919 and mask loss is 6.4348862886428835
+model at 0039.pth has data loss is 6.481282128606524 and mask loss is 3.5398436963558195
+model at 0049.pth has data loss is 1.2931243796433722 and mask loss is 2.773898494243622
+model at 0059.pth has data loss is 0.262294882110187 and mask loss is 4.015666971036366
+model at 0059.pth has data loss is 0.1696713019694601 and mask loss is 1.683531867819173
+model at 0069.pth has data loss is 0.04226499583039965 and mask loss is 1.542856155548777
+model at 0079.pth has data loss is -0.2418436850820269 and mask loss is 0.8321855435413974
+model at 0089.pth has data loss is -0.36117483164582936 and mask loss is 0.9402822724410466
+model at 0099.pth has data loss is -0.29110622576304845 and mask loss is 0.511848333477974
+model at 0009.pth has data loss is 9.456861291612897 and mask loss is 9.130433900015694
+model at 0019.pth has data loss is 8.659959936141968 and mask loss is 8.555043806348529
+model at 0019.pth has data loss is 8.870796040126256 and mask loss is 8.594305072511945
