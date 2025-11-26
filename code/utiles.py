@@ -56,52 +56,43 @@ class ToTensor(object):
 class MyDataset(Dataset):
     def __init__(self, opt,transform=None):
         self.data = pd.read_csv(opt.d_file, header=0, index_col=0,sep=",")
-        self.mask = pd.read_csv(opt.m_file, header=0, index_col=0, sep=",")
         d = pd.read_csv(opt.c_file, header=0, index_col=False)  
-        self.data_cls = np.arange(self.data.shape[1]) % 10
-        # print('*cls'*10,self.data_cls)
+        self.data_cls = pd.Categorical(d.iloc[:, 0]).codes  
         self.transform = transform
         self.fig_h = opt.img_size  
     def __len__(self):
-        # return len(self.data.shape[1])
-        return self.data.shape[1]
+        return len(self.data_cls)
 
+    # def __getitem__(self, idx):
+    #     # use astype('double/float') to sovle the runtime error caused by data mismatch.
+    #     data = self.data.iloc[:, idx].values[0:(self.fig_h * self.fig_h), ].reshape(self.fig_h, self.fig_h, 1).astype(
+    #         'float')  #
+    #     label = np.array(self.data_cls[idx]).astype('int32')  #
+    #     mask = np.where(data>0,1,0).astype('float')
+    #     sample = {'real_data': data, 'label': label, 'real_mask':mask}
+    #     if self.transform:
+    #         sample = self.transform(sample)
+    #     return sample
+    
     def __getitem__(self, idx):
-        # Lấy vector biểu hiện gen của 1 tế bào
-        vec_data = self.data.iloc[:, idx].values
-        vec_mask = self.mask.iloc[:, idx].values
-
-        # Xác định số phần tử mục tiêu (ma trận vuông)
-        target_len = self.fig_h * self.fig_h
-
-        # --- Xử lý dữ liệu biểu hiện ---
-        if len(vec_data) < target_len:
-            pad_len = target_len - len(vec_data)
-            vec_data = np.pad(vec_data, (0, pad_len), 'constant')
-        elif len(vec_data) > target_len:
-            vec_data = vec_data[:target_len]
-
-        # --- Xử lý mask ---
-        if len(vec_mask) < target_len:
-            pad_len = target_len - len(vec_mask)
-            vec_mask = np.pad(vec_mask, (0, pad_len), 'constant')
-        elif len(vec_mask) > target_len:
-            vec_mask = vec_mask[:target_len]
-
-        # Reshape về ma trận vuông
-        data = vec_data.reshape(self.fig_h, self.fig_h, 1).astype('float')
-        mask = vec_mask.reshape(self.fig_h, self.fig_h, 1).astype('float')
-
-        # Lấy nhãn lớp
-        label = np.array(self.data_cls[idx]).astype('int32')
-
-        # Tạo sample
-        sample = {'real_data': data, 'label': label, 'real_mask': mask}
-
-        # Áp dụng transform nếu có
+        x = self.data.iloc[:, idx].values
+        required = self.fig_h * self.fig_h
+        if len(x) < required:
+            x = np.pad(x, (0, required-len(x)), 'constant')
+        elif len(x) > required:
+            x = x[:required]
+        x = x.reshape(self.fig_h, self.fig_h, 1).astype(np.float32)
+        
+        # label
+        label = np.array(self.data_cls[idx]).astype(np.int64)
+        # mask: 1 nếu data > 0, else 0
+        mask = np.where(x>0, 1, 0).astype(np.float32)
+        
+        sample = {'real_data': x, 'label': label, 'real_mask': mask}
+        
         if self.transform:
             sample = self.transform(sample)
-
+        
         return sample
 
 

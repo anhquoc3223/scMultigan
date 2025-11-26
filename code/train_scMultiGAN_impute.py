@@ -15,16 +15,6 @@ from utiles import MyDataset,ToTensor,one_hot,mask_data,mkdir
 import numpy as np
 import random
 
-def set_seed(seed=42):
-    torch.manual_seed(seed)
-    np.random.seed(seed)
-    random.seed(seed)
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed(seed)
-        torch.cuda.manual_seed_all(seed)
-        torch.backends.cudnn.deterministic = True
-        torch.backends.cudnn.benchmark = False
-
 parser = argparse.ArgumentParser()
 parser.add_argument('--epoch', type=int, default=300)
 parser.add_argument('--batch-size', type=int, default=12)
@@ -40,20 +30,28 @@ parser.add_argument('--latent_dim', type=int, default=128)
 parser.add_argument('--d_file', type=str, default='../breast_cancer/scMultiGAN.csv', help='path of data file')
 parser.add_argument('--c_file', type=str, default='../breast_cancer/kmeans_label.txt', help='path of cls file')
 parser.add_argument('--channels', type=int, default=1, help='number of image channels')
-parser.add_argument('--img_size', type=int, default=114, help='size of each image dimension')
+parser.add_argument('--img_size', type=int, default=192, help='size of each image dimension')
 parser.add_argument('--imputeronly', action='store_false')
-parser.add_argument('--imputer_model', type=str,default="./sim.Tung.process/sim.Tung.drop20/model_impute/0019.pth",help='path of pretrain model')
-parser.add_argument('--output_dir',type=str,default="./sim.Tung.process/sim.Tung.drop20",help='path of the project')
+parser.add_argument('--imputer_model', type=str,default='./model_impute/0099.pth',help='path of pretrain model')
+parser.add_argument('--output_dir',type=str,default=None,help='path of the project')
 parser.add_argument('--checkpoint',type=str,default=None,help='path of the output_checkpoint')
 parser.add_argument('--lr',type=float,default=1e-5,help='Learning rate')
 parser.add_argument('--ncls', type=int, default=20, help='number of clusters')
 parser.add_argument('--num_workers',type=int,default=1,help="cores for loading data")
-parser.add_argument('--m_file', type=str, default='./demo_data/norm_mask.csv', help='path of mask file')
-opt = parser.parse_args()
+def set_seed(seed=42):
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    random.seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed(seed)
+        torch.cuda.manual_seed_all(seed)
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
 if __name__ == '__main__':
     import multiprocessing
     multiprocessing.freeze_support()
-    set_seed(1)
+    set_seed(12345)
+    opt = parser.parse_args()
     cuda = torch.cuda.is_available()
     device = torch.device('cuda' if cuda else 'cpu')
     Tensor = torch.cuda.FloatTensor if cuda else torch.FloatTensor

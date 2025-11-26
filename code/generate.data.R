@@ -1,12 +1,12 @@
 library(argparser)
 parser <- arg_parser("R script")
-parser <- add_argument(parser, "--expression_matrix_path", default = 'D:\\scMultiGAN\\scMultiGAN\\demo_data\\data_raw.csv', help = "raw data path" )
-parser <- add_argument(parser, "--file_suffix", default = 'csv', help = "suffix of the input file")
-parser <- add_argument(parser, "--label_file_path", default = 'D:\\scMultiGAN\\scMultiGAN\\demo_data\\label.txt', help = "label file path")
+parser <- add_argument(parser, "--expression_matrix_path", default = NULL, help = "raw data path" )
+parser <- add_argument(parser, "--file_suffix", default = NULL, help = "suffix of the input file")
+parser <- add_argument(parser, "--label_file_path", default = NULL, help = "label file path")
 args <- parse_args(parser)
 if(args$file_suffix == "csv")
 	{
-	raw = read.csv(args$expression_matrix_path, header=TRUE, row.names = 1)
+	raw = read.csv(args$expression_matrix_path, header=T)
 }else{
 	raw = read.table(args$expression_matrix_path, header=T)
 }
@@ -46,4 +46,4 @@ scMultiGAN <- result$matrix_upsample
 fig_h <- result$fig_h
 sprintf("n cell labels used for training is %d",cell_type_num)
 sprintf("image size used for training is %d", fig_h)
-write.csv(scMultiGAN,file="D:\\scMultiGAN\\scMultiGAN\\demo_data\\scMultiGAN.csv",quote=F)
+write.csv(scMultiGAN,file="scMultiGAN.csv",quote=F)

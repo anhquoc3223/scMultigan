@@ -48,7 +48,7 @@ def scMultiGAN_impute(args, data_gen, imputer,
     start_epoch = 0
     critic_updates = 0
 
-    pretrain = torch.load(args.pretrain, map_location='cpu')
+    pretrain = torch.load(args.pretrain, map_location='cpu', weights_only=False)
     data_gen.load_state_dict(pretrain['data_gen'])
     
     if checkpoint:

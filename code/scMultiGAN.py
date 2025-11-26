@@ -164,9 +164,6 @@ def scMultiGAN(args, data_gen, mask_gen, data_critic, mask_critic, data_loader):
 
         if save_interval > 0 and (epoch + 1) % save_interval == 0:
             save_model(os.path.join(model_dir , f'{epoch:04d}.pth'), epoch, critic_updates)
-            
-            with open('./code/log_scmultigan.txt', 'a', encoding='utf-8') as f:
-                f.write(f'model at {epoch:04d}.pth has data loss is {mean_data_loss} and mask loss is {mean_mask_loss}\n')
 
         epoch_end = time.time()
         time_elapsed = epoch_end - start

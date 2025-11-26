@@ -196,8 +196,8 @@ def filter_data_mask(X):
     return X
 
 if __name__ == '__main__':
-    time_start = time.time()
-    for droprate in range(40, 100, 10):
+    for droprate in range(20, 100, 10):
+        time_start = time.time()
         X_true, X_miss, X_mask = load_and_filter_data_n(droprate)
         X_miss = normalize_and_log_single(X_miss, do_normalize=True, do_log=True)
         X_true = normalize_and_log_single(X_true, do_normalize=True, do_log=True)
@@ -206,8 +206,8 @@ if __name__ == '__main__':
         pd.DataFrame(X_true).to_csv(f'demo_data/true_{droprate}.csv')
         
         #normalize truecount
-        X_mask = np.where(X_mask, 0, 1)
-        pd.DataFrame(X_mask.T).to_csv(f'./demo_data/norm_mask_{droprate}.csv')
+        # X_mask = np.where(X_mask, 0, 1)
+        # pd.DataFrame(X_mask.T).to_csv(f'./demo_data/norm_mask_{droprate}.csv')
         print(f'drop rate {droprate}% is compelete: {time.time()-time_start:.2f}s')
 
     
