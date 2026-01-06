@@ -42,8 +42,32 @@ class Imputer(nn.Module):
         self.transform_r = lambda x: torch.relu(x)
         self.transform = lambda x: torch.sigmoid(x)
         self.ln = nn.Sequential(nn.Linear(self.img_size**2,self.start_size**2))
-        self.conv1 = nn.Sequential(nn.Conv2d(self.channels,32,3,1,1),nn.BatchNorm2d(32),nn.LeakyReLU(0.2))
-        self.conv2 = nn.Sequential(nn.Conv2d(self.ncls,8,3,1,1),nn.LeakyReLU(0.2),nn.BatchNorm2d(8),nn.Upsample(scale_factor=self.start_size, mode="bilinear"))
+        # self.conv1 = nn.Sequential(nn.Conv2d(self.channels,32,3,1,1),nn.BatchNorm2d(32),nn.LeakyReLU(0.2))
+        # self.conv2 = nn.Sequential(nn.Conv2d(self.ncls,8,3,1,1),nn.LeakyReLU(0.2),nn.BatchNorm2d(8),nn.Upsample(scale_factor=self.start_size, mode="bilinear"))
+        self.conv1 = nn.Sequential(
+            nn.Conv2d(self.channels, 32, 3, 1, 1),
+            nn.InstanceNorm2d(32, affine=True),
+            nn.LeakyReLU(0.2, inplace=True)
+        )
+
+        # self.conv2 = nn.Sequential(
+        #     nn.Conv2d(self.ncls, 8, 3, 1, 1),
+        #     nn.InstanceNorm2d(8, affine=True),
+        #     nn.LeakyReLU(0.2, inplace=True),
+        #     nn.Upsample(scale_factor=self.start_size, mode="bilinear", align_corners=False)
+        # )
+        self.conv2 = nn.Sequential(
+                                    nn.Conv2d(self.ncls, 8, kernel_size=1),   # 1×1 conv là đủ
+                                    nn.LeakyReLU(0.2, inplace=True),
+                                    nn.Upsample(
+                                        scale_factor=self.start_size,
+                                        mode="bilinear",
+                                        align_corners=False
+                                    )
+                                )
+
+
+
         self.ln2 = nn.Sequential(nn.Linear((self.start_size-1)**2,self.img_size**2))
 
     def forward(self, input, mask, noise,label_hot):

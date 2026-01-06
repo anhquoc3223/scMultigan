@@ -61,7 +61,8 @@ class MyDataset(Dataset):
         self.transform = transform
         self.fig_h = opt.img_size  
     def __len__(self):
-        return len(self.data_cls)
+        # return len(self.data_cls)
+        return self.data.shape[1]
 
     # def __getitem__(self, idx):
     #     # use astype('double/float') to sovle the runtime error caused by data mismatch.
@@ -75,25 +76,35 @@ class MyDataset(Dataset):
     #     return sample
     
     def __getitem__(self, idx):
-        x = self.data.iloc[:, idx].values
+        x = self.data.iloc[:, idx].values.astype(np.float32)
+        G = len(x)
         required = self.fig_h * self.fig_h
-        if len(x) < required:
-            x = np.pad(x, (0, required-len(x)), 'constant')
-        elif len(x) > required:
-            x = x[:required]
-        x = x.reshape(self.fig_h, self.fig_h, 1).astype(np.float32)
-        
+
+        # PAD nhưng KHÔNG BAO GIỜ cắt gene
+        if G < required:
+            x = np.pad(x, (0, required - G), 'constant')
+        # nếu G > required → lỗi → người dùng chọn fig_h sai
+        elif G > required:
+            raise ValueError(
+                f"Số gene ({G}) > fig_h*fig_h ({required}). "
+                "Không được cắt gene — bạn phải tăng img_size."
+            )
+
+        x = x.reshape(self.fig_h, self.fig_h, 1)
+
         # label
         label = np.array(self.data_cls[idx]).astype(np.int64)
-        # mask: 1 nếu data > 0, else 0
-        mask = np.where(x>0, 1, 0).astype(np.float32)
-        
+
+        # mask (gene > 0)
+        mask = np.where(x > 0, 1, 0).astype(np.float32)
+
         sample = {'real_data': x, 'label': label, 'real_mask': mask}
-        
+
         if self.transform:
             sample = self.transform(sample)
-        
+
         return sample
+
 
 
 class GeneratorLoss(nn.Module):

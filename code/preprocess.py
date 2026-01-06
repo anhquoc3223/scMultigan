@@ -195,6 +195,52 @@ def filter_data_mask(X):
   
     return X
 
+def process_and_keep_names(df, min_cells=1, do_normalize=False, do_log=True, target_sum=1e4):
+    """
+    Lọc gene và chuẩn hóa dữ liệu, giữ nguyên tên cell và gene.
+    
+    Parameters:
+    - df: DataFrame với index là tên cell, columns là tên gene
+    - min_cells: số cell tối thiểu mà gene phải có giá trị != False (hoặc > 0)
+    - do_normalize: có chuẩn hóa tổng mỗi cell không
+    - do_log: có áp dụng log1p không
+    - target_sum: giá trị chuẩn hóa tổng mỗi cell
+    
+    Returns:
+    - DataFrame đã xử lý với tên cell và gene được giữ nguyên
+    """
+    # Lưu tên cell và gene
+    cell_names = df.index
+    gene_names = df.columns
+    
+    # Lọc gene: giữ những gene có ít nhất min_cells cell biểu hiện
+    X = df.values
+    gene_counts = np.sum(X != False, axis=0) if X.dtype == bool else np.sum(X > 0, axis=0)
+    genes_to_keep_mask = gene_counts >= min_cells
+    
+    # Lọc dữ liệu và tên gene
+    X_filtered = X[:, genes_to_keep_mask].astype(np.float32)
+    gene_names_filtered = gene_names[genes_to_keep_mask]
+    
+    print(f"[INFO] Filtered genes: {np.sum(genes_to_keep_mask)} kept out of {len(genes_to_keep_mask)}")
+    
+    # Chuẩn hóa và log transform
+    X_processed = normalize_and_log_single(
+        X_filtered, 
+        do_normalize=do_normalize, 
+        do_log=do_log, 
+        target_sum=target_sum
+    )
+    
+    # Tạo DataFrame mới với tên cell và gene
+    df_processed = pd.DataFrame(
+        X_processed, 
+        index=cell_names, 
+        columns=gene_names_filtered
+    )
+    
+    return df_processed
+
 if __name__ == '__main__':
     for droprate in range(20, 100, 10):
         time_start = time.time()

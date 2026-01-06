@@ -32,12 +32,13 @@ parser.add_argument('--c_file', type=str, default='../breast_cancer/kmeans_label
 parser.add_argument('--channels', type=int, default=1, help='number of image channels')
 parser.add_argument('--img_size', type=int, default=192, help='size of each image dimension')
 parser.add_argument('--imputeronly', action='store_false')
-parser.add_argument('--imputer_model', type=str,default='./model_impute/0099.pth',help='path of pretrain model')
+parser.add_argument('--imputer_model', type=str,default='./model_impute/0009.pth',help='path of pretrain model')
 parser.add_argument('--output_dir',type=str,default=None,help='path of the project')
 parser.add_argument('--checkpoint',type=str,default=None,help='path of the output_checkpoint')
 parser.add_argument('--lr',type=float,default=1e-5,help='Learning rate')
 parser.add_argument('--ncls', type=int, default=20, help='number of clusters')
 parser.add_argument('--num_workers',type=int,default=1,help="cores for loading data")
+parser.add_argument('--seed',type=int,default=1,help="cores for loading data")
 def set_seed(seed=42):
     torch.manual_seed(seed)
     np.random.seed(seed)
@@ -50,7 +51,7 @@ def set_seed(seed=42):
 if __name__ == '__main__':
     import multiprocessing
     multiprocessing.freeze_support()
-    set_seed(12345)
+    set_seed(12)
     opt = parser.parse_args()
     cuda = torch.cuda.is_available()
     device = torch.device('cuda' if cuda else 'cpu')
@@ -79,7 +80,9 @@ if __name__ == '__main__':
     print("Loading trained imputer_model\n"+"********************************")
     imputer_model = torch.load(Path(opt.imputer_model))
     #impu_noise = torch.FloatTensor(opt.batch_size,1,opt.img_size,opt.img_size).to(device)
-    imputer.load_state_dict(imputer_model['imputer'])
+    # imputer.load_state_dict(imputer_model['imputer'])
+    imputer.load_state_dict(imputer_model['imputer'], strict=False)
+
 
     print("Starting reading expression data and mask data from disk\n"+"********************************")
     transformed_dataset = MyDataset(opt=opt,transform=transforms.Compose([ToTensor()]))
@@ -90,7 +93,7 @@ if __name__ == '__main__':
     print("Reading data finished, start impute expression data\n"+"********************************")
 
     result = pd.DataFrame()
-    torch.manual_seed(123)
+    torch.manual_seed(1)
     for j,real_sample in enumerate(dataloader):
         real_data = real_sample['real_data'].to(device)
         real_mask = real_sample['real_mask'].to(device)

@@ -22,7 +22,7 @@ def scMultiGAN(args, data_gen, mask_gen, data_critic, mask_critic, data_loader):
     output_dir = args.output_dir
     checkpoint = args.checkpoint
     model_dir = mkdir(Path(output_dir) / 'model')
-    model_dir = Path(os.path.join(output_dir,"model"))
+    model_dir = Path(os.path.join(output_dir,"model/"))
 
     n_batch = len(data_loader)
 
